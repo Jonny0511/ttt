@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>分区式网站导航</title>
+<style>
+  :root{
+    --bg:#f7f7f8;
+    --card:#ffffff;
+    --text:#111827;
+    --muted:#6b7280;
+    --ring:#e5e7eb;
+    --shadow:0 2px 8px rgba(0,0,0,.06);
+    --radius:14px;
+    --gap:16px;
+    --brand:#16a34a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", Arial;
+    background: url("bg.jpg") no-repeat center center fixed;
+    background-size: cover;
+    color:var(--text);
+  }
+  /* 增加一个半透明背景，让文字更易读 */
+  main, header {
+    background-color: rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px);
+    border-radius: 10px;
+  }
+  header{
+    position:sticky; top:0; z-index:10;
+    background:linear-gradient(0deg, rgba(255,255,255,0.7), #fff);
+    backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--ring);
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:18px;}
+  h1{margin:0; font-size:20px; letter-spacing:.5px;}
+  main{max-width:1100px; margin:10px auto 40px; padding:0 18px;}
+
+  /* 区块（分类） */
+  .section{margin:28px 0}
+  .section-head{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:12px;
+  }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight:600; font-size:14px; line-height:1;
+    padding:8px 12px; border-radius:999px; color:#fff;
+    box-shadow:var(--shadow);
+  }
+  .c-blue{ background:#3b82f6; }
+  .c-pink{ background:#e879f9; }
+  .c-purple{ background:#8b5cf6; }
+  .c-teal{ background:#14b8a6; }
+  .c-orange{ background:#f59e0b; }
+  .c-green{ background:#22c55e; }
+  .actions{display:flex; gap:6px; opacity:.5}
+  .actions .icon{
+    border:none; background:#fff; border-radius:8px; padding:6px 8px; cursor:pointer;
+    box-shadow:var(--shadow); font-size:12px;
+  }
+
+  /* 网站标签区（网格） */
+  .site-list{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap:var(--gap);
+  }
+  .site{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card);
+    border:1px solid var(--ring);
+    border-radius:var(--radius);
+    padding:12px 14px;
+    text-decoration:none; color:var(--text);
+    box-shadow:var(--shadow);
+    transition:transform .15s ease, border-color .15s ease;
+    min-height:46px;
+  }
+  .site:hover{ transform:translateY(-2px); border-color:#cbd5e1; }
+  .site .ico{ font-size:18px; width:22px; text-align:center; }
+  .site .name{ font-weight:600; font-size:14px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .site .meta{ font-size:12px; color:var(--muted); }
+
+  /* 小屏优化 */
+  @media (max-width:520px){
+    .site-list{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .actions{display:none}
+  }
+
+  /* 说明块（可删） */
+  .note{
+    margin:18px 0 8px; color:var(--muted); font-size:12px;
+  }
+</style>
+</head>
+<body>
+
+  <main id="app"></main>
+
+<script>
+/* ================= 使用方法 =================
+1) 在 data.categories 里增删分类（name=分类名，color=颜色类）
+   可选颜色：c-blue / c-pink / c-purple / c-teal / c-orange / c-green
+2) 在 data.sites 里增删网站：{ name, url, icon, cats:["分类A","分类B"] }
+   一个网站可以挂多个分类（它会出现在这些分类下面）。
+================================================ */
+
+const data = {
+  categories: [
+    { name: "知识网", color: "c-blue" },
+    { name: "ip检测", color: "c-pink" },
+    { name: "机场", color: "c-orange" },
+    { name: "vps/云服务器", color: "c-green" },
+    { name: "测速网", color: "c-pink" }
+  ],
+  sites: [
+    // 知识网
+    { name: "维基百科", url: "https://en.wikipedia.org/wiki/Main_Page", icon: "💬", cats: ["知识网"] },
+    { name: "Z-Library", url: "https://z-lib.fm/", icon: "🐦", cats: ["知识网"] },
+    { name: "sci-hub", url: "https://sci-hubse.com/", icon: "🕹️", cats: ["知识网"] },
+
+    // ip检测
+    { name: "识别本机ip", url: "https://iplark.com/", icon: "😶‍🌫️", cats: ["ip检测"] },
+    { name: "检测ip质量", url: "https://ping0.cc/", icon: "❓", cats: ["ip检测"] },
+    { name: "ipFraud检测", url: "https://scamalytics.com/", icon: "📣", cats: ["ip检测"] },
+    { name: "ipinfo", url: "https://ipinfo.io/", icon: "✉️", cats: ["ip检测"] },
+    { name: "检测端口是否被封", url: "https://tcp.ping.pe/", icon: "💬", cats: ["ip检测"] },
+    // 机场
+    { name: "泡泡VPN", url: "https://de.paopao.cx/", icon: "✈️", cats: ["机场"] },
+    { name: "八戒VPN", url: "https://bajie.xn--123-pw1e947e.com/", icon: "✈️", cats: ["机场"] },
+    { name: "白月光", url: "https://bygcloud.com/", icon: "✈️", cats: ["机场"] },
+    // vps
+    { name: "腾讯云", url: "https://www.aliyun.com/", icon: "✉️", cats: ["vps/云服务器"] },
+    { name: "阿里云", url: "https://cloud.tencent.com/", icon: "📧", cats: ["vps/云服务器"] },
+    { name: "cloudflare", url: "https://www.cloudflare.com/zh-cn/", icon: "📧", cats: ["vps/云服务器"] },
+    { name: "V.PS(小秘书)", url: "https://vps.hosting/", icon: "📧", cats: ["vps/云服务器"] },
+    { name: "六六云", url: "https://666clouds.com/", icon: "📧", cats: ["vps/云服务器"] },
+    { name: "搬瓦工", url: "https://bandwagonhost.com/order/basic", icon: "📧", cats: ["vps/云服务器"] },
+    { name: "namesilo", url: "https://www.namesilo.com/", icon: "📧", cats: ["vps/云服务器"] },
+    //网速网
+    { name: "speedtest", url: "https://www.speedtest.net/", icon: "📧", cats: ["测速网"] }
+  ]
+};
+
+// ======== 渲染 ========
+const app = document.getElementById("app");
+
+function render(){
+  app.innerHTML = "";
+  for(const cat of data.categories){
+    const section = document.createElement("section");
+    section.className = "section";
+
+    // 头部（分类名独占一行）
+    const head = document.createElement("div");
+    head.className = "section-head";
+
+    const badge = document.createElement("span");
+    badge.className = `badge ${cat.color || "c-blue"}`;
+    badge.textContent = cat.name;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    // 纯装饰的“+ / ✎”
+    actions.innerHTML = `<button class="icon" title="添加">＋</button>
+                         <button class="icon" title="重命名">✎</button>`;
+
+    head.appendChild(badge);
+    head.appendChild(actions);
+
+    // 链接列表
+    const list = document.createElement("div");
+    list.className = "site-list";
+
+    const items = data.sites.filter(s => (s.cats||[]).includes(cat.name));
+    if(items.length === 0){
+      const empty = document.createElement("div");
+      empty.style.color = "#9ca3af";
+      empty.style.fontSize = "13px";
+      empty.textContent = "（这个分类里目前还没有网站）";
+      list.appendChild(empty);
+    }else{
+      for(const s of items){
+        const a = document.createElement("a");
+        a.className = "site";
+        a.href = s.url; a.target = "_blank" ; a.rel = "noopener";
+        a.innerHTML = `
+          <span class="ico">${s.icon || "🌐"}</span>
+          <span class="name" title="${s.name}">${s.name}</span>
+          <span class="meta">↗</span>
+        `;
+        list.appendChild(a);
+      }
+    }
+
+    section.appendChild(head);
+    section.appendChild(list);
+    app.appendChild(section);
+  }
+}
+render();
+</script>
+</body>
+</html>
